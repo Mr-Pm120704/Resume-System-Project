@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",              // modern JS for Node
+    "module": "CommonJS",            // works perfectly with ts-node
+    "moduleResolution": "node",
+    "esModuleInterop": true,         // allows import express from "express"
+    "resolveJsonModule": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": "./dist",               // compiled JS files go here
+    "rootDir": "./src",               // source TS files
+    "declaration": true,
+    "sourceMap": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}
