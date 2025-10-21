@@ -3,13 +3,16 @@
 import React from "react";
 import type { AppProps } from "next/app";
 import { Provider } from "react-redux";
-import { store } from "@/store";
-import "../style/globals.css"; // ✅ your global styles
+import { PersistGate } from "redux-persist/integration/react";
+import { store, persistor } from "@/store"; // Update your store setup for persist!
+import "../style/globals.css";
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
     <Provider store={store}>
-      <Component {...pageProps} />
+      <PersistGate loading={null} persistor={persistor}>
+        <Component {...pageProps} />
+      </PersistGate>
     </Provider>
   );
 }

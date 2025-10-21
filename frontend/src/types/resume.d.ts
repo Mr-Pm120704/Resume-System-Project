@@ -34,6 +34,7 @@ export interface SkillSuggestion {
 }
 
 export interface ResumeType {
+  targetRole: string;
   id: string;
   sections: ResumeSection[];
   healthScore?: number; // 0 to 100

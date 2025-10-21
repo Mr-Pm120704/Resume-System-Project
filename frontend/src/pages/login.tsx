@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
-import { setCredentials  } from "../store/authSlice";
+import { setCredentials } from "../store/authSlice";
 import httpClient from "../services/httpClient";
 
 export default function LoginPage() {
@@ -21,10 +21,18 @@ export default function LoginPage() {
     setError("");
 
     try {
+      // Make sure your backend returns { token, user }
       const res = await httpClient.post("/auth/login", { email, password });
-      dispatch(setCredentials (res.data.token));
-      router.push("/dashboard");
+      dispatch(
+        setCredentials({
+          token: res.data.token,
+          user: res.data.user || null,
+        })
+      );
+      console.log("Login successful, redirecting…", res.data.token);
+      router.replace("/dashboard");
     } catch (err: any) {
+      console.log("Login error:", err);
       setError(err.response?.data?.message || "Login failed");
     } finally {
       setLoading(false);
@@ -32,17 +40,17 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-center">Login</h2>
-        {error && <p className="text-red-500 mb-4">{error}</p>}
-        <form onSubmit={handleLogin} className="space-y-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-white to-green-100 flex items-center justify-center">
+      <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-200 w-full max-w-md transition-all hover:shadow-2xl hover:border-blue-300">
+        <h2 className="text-3xl font-extrabold mb-6 text-center text-blue-700">Login</h2>
+        {error && <p className="text-red-500 mb-4 text-center">{error}</p>}
+        <form onSubmit={handleLogin} className="space-y-5">
           <input
             type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 border rounded focus:outline-none focus:ring focus:ring-blue-300"
+            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-blue-500 text-base"
             required
           />
           <input
@@ -50,17 +58,32 @@ export default function LoginPage() {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 border rounded focus:outline-none focus:ring focus:ring-blue-300"
+            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-blue-500 text-base"
             required
           />
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white p-3 rounded hover:bg-blue-700 transition"
+            className="w-full bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 text-white font-bold p-3 rounded-lg hover:scale-105 active:scale-100 transition transform"
           >
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
+
+        {/* New user link */}
+        <p className="mt-4 text-center text-gray-600 text-sm">
+          New user?{" "}
+          <a
+            onClick={() => router.push("/register")}
+            className="text-blue-600 font-semibold hover:underline cursor-pointer"
+          >
+            Register here
+          </a>
+        </p>
+
+        <div className="mt-6 text-gray-400 text-xs text-center">
+          &copy; {new Date().getFullYear()} Resume System
+        </div>
       </div>
     </div>
   );

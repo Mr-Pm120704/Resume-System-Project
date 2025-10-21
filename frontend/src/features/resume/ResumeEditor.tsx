@@ -9,6 +9,7 @@ import { useSocket } from "@/hooks/useSocket";
 
 const ResumeEditor: React.FC = () => {
   const [resume, setResume] = useState<ResumeType>({
+    targetRole: "",
     id: "",
     sections: [],
     skillSuggestions: [],
@@ -73,7 +74,11 @@ const ResumeEditor: React.FC = () => {
   const generateAISummary = async () => {
     if (!resume.id) return; // Prevent API call if resume ID is empty
     try {
-      const res = await httpClient.post("/ai/summary", { resumeId: resume.id });
+      const role = resume.targetRole || "Software Engineer";
+      const res = await httpClient.post("/ai/summary", {
+        resumeId: resume.id,
+        targetRole: role,
+      });
       const summarySection = resume.sections.find((s) => s.type === "summary");
       if (summarySection) updateSection(summarySection.id, res.data.summary);
     } catch (err) {
